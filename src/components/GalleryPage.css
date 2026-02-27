@@ -1,0 +1,485 @@
+/* ================================================================
+   THE LAYERING SYSTEM (4 stacked absolute layers)
+   ================================================================ */
+
+.gallery {
+  position: fixed;
+  inset: 0;
+  background-color: #010204;
+  overflow: hidden;
+}
+
+/* LAYER 1 — THE HERO IMAGE (bottom) */
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  /* show upper portion of image */
+  transform: scale(1.04);
+  /* starts slightly zoomed in */
+  transition: transform 0.8s ease, opacity 1.5s ease;
+  filter: brightness(0.72) saturate(1.1);
+  opacity: 0;
+  /* for crossfading multiple background images */
+}
+
+.hero-img.active {
+  opacity: 1;
+}
+
+/* When .gallery gets class "loaded" (added after 80ms): */
+.gallery.loaded .hero-img {
+  transform: scale(1);
+  /* slowly zooms OUT to natural — the "breathe" */
+}
+
+/* LAYER 2 — GRADIENT OVERLAY (dims bottom for text readability) */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+      rgba(1, 2, 4, 0.15) 0%,
+      /* top: almost transparent, image shows */
+      rgba(1, 2, 4, 0.10) 30%,
+      /* middle: still very transparent */
+      rgba(1, 2, 4, 0.55) 65%,
+      /* lower: darkening */
+      rgba(1, 2, 4, 0.95) 100%
+      /* bottom: nearly black for text */
+    );
+  pointer-events: none;
+}
+
+/* LAYER 3 — RADIAL VIGNETTE (darkens edges, focuses center) */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%,
+      transparent 40%,
+      rgba(1, 2, 4, 0.7) 100%);
+  pointer-events: none;
+}
+
+/* LAYER 4 — PRO SCREENSHOT ATMOSPHERE (the "ghost" layer) */
+.pro-atmosphere {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 48%;
+  height: 65%;
+  overflow: hidden;
+  opacity: 0.08;
+  /* almost invisible — just atmosphere */
+  pointer-events: none;
+}
+
+.pro-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px) grayscale(1) brightness(0.4);
+  transform: scale(1.06);
+}
+
+.pro-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(1, 2, 4, 0.9), transparent 60%, rgba(1, 2, 4, 0.9));
+}
+
+/* LAYER 5 — SCAN LINE (the "terminal is alive" pulse) */
+.hero-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(0, 255, 136, 0.25) 40%,
+      rgba(0, 255, 136, 0.25) 60%,
+      transparent);
+  animation: scanLine 5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scanLine {
+  0% {
+    top: -2px;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  95% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+
+/* ================================================================
+   THE CONTENT LAYER (z-index: 10 — sits above all image layers)
+   ================================================================ */
+
+.gallery-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px 28px;
+}
+
+.gallery-ticker-container {
+  display: flex;
+  justify-content: center;
+}
+
+.brand-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+
+/* ================================================================
+   THE TICKER (rotating status messages at the top)
+   ================================================================ */
+.gallery-ticker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 255, 136, 0.05);
+  border: 1px solid rgba(0, 255, 136, 0.15);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--green-neon);
+  letter-spacing: 0.15em;
+  opacity: 0;
+  animation: fadeIn 0.5s ease 0.2s both;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #00ff88;
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+  box-shadow: 0 0 8px #00ff88;
+}
+
+.ticker-line {
+  animation: tickIn 0.4s ease both;
+}
+
+@keyframes tickIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ================================================================
+   THE BRAND TITLE (the big "SHADOW / COURT" split)
+   ================================================================ */
+
+.brand-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  margin: 16px 0 24px;
+}
+
+.title-shadow {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(3rem, 10vw, 7rem);
+  /* responsive huge */
+  color: #e8f5ee;
+  /* near-white */
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 60px rgba(0, 255, 136, 0.15), 0 2px 40px rgba(0, 0, 0, 0.8);
+}
+
+.title-court {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.6rem, 5vw, 3.2rem);
+  /* smaller, below */
+  color: #00ff88;
+  /* neon green */
+  letter-spacing: 0.20em;
+  /* spaced wide */
+  text-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+  margin-top: -4px;
+  /* tight to SHADOW */
+  animation: gPulse 4s ease-in-out infinite;
+  /* gentle glow pulse */
+}
+
+@keyframes gPulse {
+
+  0%,
+  100% {
+    text-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+  }
+
+  50% {
+    text-shadow: 0 0 50px rgba(0, 255, 136, 0.7), 0 0 100px rgba(0, 255, 136, 0.2);
+  }
+}
+
+.brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow-line {
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.25));
+}
+
+.eyebrow-line:last-child {
+  background: linear-gradient(270deg, transparent, rgba(0, 255, 136, 0.25));
+}
+
+.eyebrow-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: #00ff88;
+}
+
+
+/* ================================================================
+   THE STATS ROW (4 little data pills)
+   ================================================================ */
+
+.stats-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 255, 136, 0.04);
+  border: 1px solid rgba(0, 255, 136, 0.08);
+  border-radius: 8px;
+  padding: 10px 22px;
+  opacity: 0;
+  animation: fadeUp 0.5s ease both;
+}
+
+.stat-val {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.1rem;
+  color: #00ff88;
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+}
+
+.stat-lbl {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  color: rgba(232, 245, 238, 0.35);
+}
+
+
+/* ================================================================
+   THE ENTER BUTTON (the main CTA)
+   ================================================================ */
+
+.cta-container {
+  display: flex;
+  justify-content: center;
+}
+
+.enter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: transparent;
+  border: 1px solid rgba(0, 255, 136, 0.25);
+  border-radius: 6px;
+  padding: 15px 42px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #00ff88;
+  cursor: pointer;
+  transition: all 0.22s;
+  position: relative;
+  overflow: hidden;
+  /* for ::before shine */
+}
+
+/* Subtle gradient shine on hover */
+.enter-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.07), transparent);
+  opacity: 0;
+  transition: opacity 0.22s;
+  pointer-events: none;
+}
+
+.enter-btn:hover {
+  border-color: rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 32px rgba(0, 255, 136, 0.15), inset 0 0 16px rgba(0, 255, 136, 0.04);
+}
+
+.enter-btn:hover::before {
+  opacity: 1;
+}
+
+/* The → arrow slides right on hover */
+.enter-arrow {
+  transition: transform 0.22s;
+}
+
+.enter-btn:hover .enter-arrow {
+  transform: translateX(6px);
+}
+
+
+/* ================================================================
+   THE PAGE EXIT ANIMATION
+   ================================================================ */
+
+.gallery.exiting {
+  opacity: 0;
+  transform: scale(1.04);
+  /* zoom in slightly as it fades */
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+
+/* ================================================================
+   BOTTOM LOGO BAR & Base Animations
+   ================================================================ */
+
+.gallery-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  animation: fadeIn 0.5s ease 0.3s both;
+}
+
+.footer-small-logo {
+  height: 28px;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.4));
+}
+
+.footer-links {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.footer-link {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(232, 245, 238, 0.4);
+  letter-spacing: 0.1em;
+}
+
+.footer-sep {
+  color: rgba(0, 255, 136, 0.3);
+  font-size: 0.65rem;
+}
+
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 640px) {
+  .gallery-content {
+    padding: 16px;
+  }
+
+  .stats-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-item {
+    padding: 8px 12px;
+  }
+
+  .eyebrow-line {
+    width: 30px;
+  }
+
+  .eyebrow-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+  }
+
+  .gallery-footer-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
